@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import * as servicio from '../servicios/sesion.ts';
 import type { Sesion, Usuario } from '../tipos.ts';
-
+import { useInscripciones } from '../estado/inscripciones.ts';
 
 interface ValorSesion {
   usuario: Usuario | null;
@@ -46,6 +46,11 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     window.addEventListener('sesion-terminada', alTerminar);
     return () => window.removeEventListener('sesion-terminada', alTerminar);
   }, []);
+
+  useEffect(() => {
+    if (usuario) useInscripciones.getState().cargar();
+    else useInscripciones.getState().vaciar();
+  }, [usuario]);
 
   return (
     <SesionContext value={{ usuario, entrar, registrar, salir }}>

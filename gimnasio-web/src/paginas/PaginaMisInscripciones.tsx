@@ -1,15 +1,15 @@
-
 import { Link } from 'react-router';
-import { useMisInscripciones } from '../hooks/useMisInscripciones.ts';
+import { useInscripciones } from '../estado/inscripciones.ts';
 import { urlImagen } from '../servicios/api.ts';
 import { Cargando } from '../componentes/Cargando.tsx';
 import { MensajeError } from '../componentes/MensajeError.tsx';
 
 export default function PaginaMisInscripciones() {
-  const { inscripciones, cargando, error, reintentar } = useMisInscripciones();
+  
+  const { lista: inscripciones, cargando, error, cargar } = useInscripciones();
 
   if (cargando) return <Cargando />;
-  if (error) return <MensajeError mensaje={error} onReintentar={reintentar} />;
+  if (error) return <MensajeError mensaje={error} onReintentar={cargar} />;
 
   return (
     <>
@@ -21,8 +21,9 @@ export default function PaginaMisInscripciones() {
       </section>
       <ul className="inscripciones">
         {inscripciones.map((i) => (
+          
           <li key={i.id} className="inscripcion">
-            <img className="inscripcion__imagen" src={urlImagen(i.clase.imagen)} alt="" />
+            <img className="inscripcion__imagen" src={urlImagen(i.clase.imagen)} alt="" loading="lazy" />
             <div>
               <Link to={`/clases/${i.clase.id}`} className="inscripcion__clase">{i.clase.nombre}</Link>
               <div className="inscripcion__meta">{i.horario.dia} · {i.horario.horaInicio} · {i.horario.entrenador}</div>

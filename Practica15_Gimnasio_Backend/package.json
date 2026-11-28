@@ -85,13 +85,5 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
-  },
-  "allowScripts": {
-    "@prisma/engines@7.9.1": true,
-    "esbuild@0.25.12": true,
-    "prisma@7.9.1": true,
-    "unrs-resolver@1.12.2": true,
-    "@parcel/watcher": false,
-    "@scarf/scarf": false
   }
 }

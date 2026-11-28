@@ -1,16 +1,16 @@
-# Práctica 17 – El gimnasio: rutas protegidas e inscripciones
+# Práctica 18 – El gimnasio: lazy loading, el build y Zustand
 
 ## Preguntas
 
-### ¿La ruta protegida hace segura la aplicación? ¿Qué es lo que de verdad protege los datos?
+### ¿Cuánto se ahorró y por qué el ahorro es pequeño en esta aplicación?
 
-No. Solo redirige en el navegador, y se puede saltar llamando directo a la API, como con el curl. Lo que protege los datos es el backend, porque valida el token JWT en cada petición.
+El archivo principal bajó de 327.71 kB a 322.81 kB, un ahorro de unos 4.9 kB. Es poco porque las páginas son muy chicas (de 1 a 2 kB cada una). Casi todo el peso está en las librerías que comparten todas las páginas, como React, React Router y Axios, y esas siempre se tienen que cargar.
 
-### ¿Por qué no se manda el miembroId al inscribirse?
+### ¿Por qué falla la API si el preview corre en el puerto 4173?
 
-Porque el usuario podría cambiarlo e inscribir a otra persona. El servidor saca el miembro del token, que no se puede alterar.
+Porque el backend solo permite peticiones desde http://localhost:5173 en su configuración de CORS. Desde el 4173 el origen es otro, y el navegador bloquea la respuesta.
 
-### ¿Qué diferencia hay entre un 401 y un 403?
+### ¿Cuándo conviene un contexto y cuándo un store?
 
-401: la API no sabe quién eres, porque no hay token o el token es inválido. 403: sí sabe quién eres, pero no tienes permiso, como Ana, que es entrenadora y no miembro.
+El contexto conviene para datos simples que cambian poco, como la sesión. El store conviene cuando varias páginas leen y cambian los mismos datos seguido, como las inscripciones, porque solo se vuelven a renderizar los componentes que usan lo que cambió.
 

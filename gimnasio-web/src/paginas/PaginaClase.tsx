@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useClase } from '../hooks/useClase.ts';
 import { useSesion } from '../sesion/SesionContext.tsx';
+import { useInscripciones } from '../estado/inscripciones.ts';
 import { inscribirse } from '../servicios/gimnasio.ts';
 import { mensajeDeError, urlImagen } from '../servicios/api.ts';
 import { Cargando } from '../componentes/Cargando.tsx';
@@ -15,11 +16,17 @@ interface Aviso {
 export default function PaginaClase() {
   const { id } = useParams();
   const { clase, cargando, error, reintentar } = useClase(Number(id));
+
   const navegar = useNavigate();
+
   const ubicacion = useLocation();
   const { usuario } = useSesion();
   const [aviso, setAviso] = useState<Aviso | null>(null);
+  
+  const misInscripciones = useInscripciones((estado) => estado.lista);
+  const cargarInscripciones = useInscripciones((estado) => estado.cargar);
 
+  
   async function inscribir(horarioId: number) {
     if (!usuario) {
       navegar('/entrar', { state: { desde: ubicacion.pathname } });
@@ -29,6 +36,7 @@ export default function PaginaClase() {
       await inscribirse(horarioId);
       setAviso({ tipo: 'exito', texto: '¡Listo! Ya estás inscrito. Lo verás en Mis inscripciones.' });
       reintentar();
+      cargarInscripciones();
     } catch (e) {
       setAviso({ tipo: 'error', texto: mensajeDeError(e, 'No se pudo completar la inscripción.') });
     }
@@ -56,7 +64,9 @@ export default function PaginaClase() {
                   <div className="horario__dia">{h.dia} · {h.horaInicio}</div>
                   <div className="horario__meta">{h.entrenador} · {h.disponibles} de {h.cupoMaximo} lugares</div>
                 </div>
-                {h.disponibles === 0 ? (
+                {misInscripciones.some((i) => i.horario.id === h.id) ? (
+                  <span className="horario__inscrito">✓ Inscrito</span>
+                ) : h.disponibles === 0 ? (
                   <span className="horario__lleno">Lleno</span>
                 ) : (
                   <button className="boton boton--chico" onClick={() => inscribir(h.id)}>
