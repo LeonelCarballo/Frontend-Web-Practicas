@@ -1,28 +1,38 @@
-# Práctica 21 – El panel del gimnasio: rutas, la API y eliminar
+# Práctica 22 – El panel del gimnasio: crear y editar clases
 
 ## Preguntas
 
-### ¿Qué pieza de React Router corresponde a router-outlet, a routerLink y a routerLinkActive?
+### Si el formulario ya valida, ¿por qué también valida el servidor?
 
-router-outlet corresponde a <Outlet />, routerLink a <Link> y routerLinkActive a <NavLink>, que agrega una clase cuando la ruta está activa.
+Porque la validación del formulario se puede saltar: alguien puede mandar la petición directo con curl o desde las DevTools. La del formulario es para la comodidad del usuario; la del servidor es la que protege los datos.
 
-### ¿Por qué la ruta comodín (**) va al final y la ruta vacía necesita pathMatch: 'full'?
+### ¿Por qué httpResource para leer y HttpClient para crear, editar y eliminar?
 
-Angular revisa las rutas en orden y usa la primera que coincide. Como ** coincide con todo, si va antes se queda con todas las rutas. La ruta vacía necesita pathMatch: 'full' porque '' es el inicio de cualquier ruta; sin eso, todas redirigirían a /clases.
+httpResource está hecho para leer: hace la petición sola y la vuelve a hacer cuando cambian sus signals. Crear, editar y eliminar deben pasar solo cuando el usuario da clic, una vez. Por eso se usa HttpClient y se llama a mano.
 
-### ¿Dónde vive el valor de un campo en un formulario reactivo y en qué se diferencia del useState de React?
+### ¿Qué pasa si se olvida el subscribe()?
 
-Vive en el FormControl, dentro del FormGroup del componente. A diferencia de useState, el control guarda el valor, sus validaciones y su estado (tocado, válido), y Angular lo actualiza solo con formControlName, sin un onChange manual.
+No se manda la petición. Los métodos de HttpClient regresan un Observable, y este no hace nada hasta que alguien se suscribe.
 
-### ¿Qué regresa un validador propio cuando el valor es válido y cuando no, y cómo se relaciona con hasError?
+### ¿A qué pieza de React corresponden las rutas hijas (children), el interceptor y el guardia?
 
-Regresa null si el valor es válido. Si no, regresa un objeto con el error, es true cuando ese objeto trae esa clave.
+Las rutas hijas corresponden a las rutas anidadas dentro de un <Layout> con <Outlet />.
+El interceptor corresponde al interceptor de Axios.
+El guardia corresponde al componente <RutaProtegida>.
 
-### ¿Qué cambió en el servicio del catálogo y por qué ningún componente se enteró?
+### ¿Cuándo se ejecuta el guardia y por qué salir() tiene que navegar al login?
 
-Las clases locales se cambiaron por un httpResource que hace GET a /clases, y se agregaron cargando y error. Los componentes no se enteraron porque siguen leyendo los mismos signals (visibles, minutosTotales, seleccionada); solo cambió de dónde salen los datos.
+El guardia se ejecuta cada vez que se intenta entrar a una ruta del panel, antes de mostrarla. salir() tiene que navegar al login porque borrar la sesión no saca al usuario de la página en la que está: el guardia solo vuelve a revisar cuando hay una navegación.
 
-### ¿Por qué no hizo falta iniciar sesión para leer el catálogo?
+### ¿Cómo decide un mismo formulario, con dos rutas, si manda POST o PATCH?
 
-Porque en el backend la ruta GET /clases es pública: cualquiera puede consultarla. Solo las rutas que crean, modifican o borran piden token.
+Por el id que llega de la URL como input. Si hay id (ruta /clases/:id/editar), manda PATCH; si no lo hay (ruta /clases/nueva), manda POST.
+
+### ¿Por qué el estado del formulario no se puede observar con un computed()?
+
+Porque los formularios reactivos no son signals: sus valores y su estado cambian por Observables (valueChanges, statusChanges). Un computed() solo se recalcula cuando cambia algún signal que lee, así que no se enteraría.
+
+### ¿Qué diferencia hay entre canActivate y canDeactivate, y qué casos no cubre la guarda de salida?
+
+canActivate decide si se puede entrar a una ruta y canDeactivate si se puede salir. La guarda de salida no cubre cerrar la pestaña, recargar la página ni escribir otra URL a mano, porque en esos casos no hay navegación del router de Angular.
 
