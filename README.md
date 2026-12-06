@@ -1,28 +1,16 @@
-# Práctica 21 – El panel del gimnasio: rutas, la API y eliminar
+# Práctica 23 – El panel del gimnasio: el buscador con RxJS
 
 ## Preguntas
 
-### ¿Qué pieza de React Router corresponde a router-outlet, a routerLink y a routerLinkActive?
+### ¿Qué diferencia hay entre un signal y un Observable?
 
-router-outlet corresponde a <Outlet />, routerLink a <Link> y routerLinkActive a <NavLink>, que agrega una clase cuando la ruta está activa.
+Un signal siempre tiene un valor actual, que se lee al instante llamándolo, por ejemplo texto(). Un Observable es un flujo de valores en el tiempo: no tiene un valor "actual" y no hace nada hasta que alguien se suscribe. Los signals sirven para guardar estado; los Observables, para manejar eventos y peticiones que llegan con el tiempo.
 
-### ¿Por qué la ruta comodín (**) va al final y la ruta vacía necesita pathMatch: 'full'?
+### ¿Qué problema evita switchMap y qué pasaría con mergeMap?
 
-Angular revisa las rutas en orden y usa la primera que coincide. Como ** coincide con todo, si va antes se queda con todas las rutas. La ruta vacía necesita pathMatch: 'full' porque '' es el inicio de cualquier ruta; sin eso, todas redirigirían a /clases.
+switchMap cancela la búsqueda anterior cuando llega una nueva, así que solo se muestra la respuesta de lo último que se escribió. Con mergeMap todas las peticiones seguirían vivas y podrían llegar en desorden. Por ejemplo, la respuesta de "b" podría llegar después que la de "box" y mostrar resultados equivocados.
 
-### ¿Dónde vive el valor de un campo en un formulario reactivo y en qué se diferencia del useState de React?
+### ¿Qué pasa si se quita catchError y la API se apaga?
 
-Vive en el FormControl, dentro del FormGroup del componente. A diferencia de useState, el control guarda el valor, sus validaciones y su estado (tocado, válido), y Angular lo actualiza solo con formControlName, sin un onChange manual.
-
-### ¿Qué regresa un validador propio cuando el valor es válido y cuando no, y cómo se relaciona con hasError?
-
-Regresa null si el valor es válido. Si no, regresa un objeto con el error, es true cuando ese objeto trae esa clave.
-
-### ¿Qué cambió en el servicio del catálogo y por qué ningún componente se enteró?
-
-Las clases locales se cambiaron por un httpResource que hace GET a /clases, y se agregaron cargando y error. Los componentes no se enteraron porque siguen leyendo los mismos signals (visibles, minutosTotales, seleccionada); solo cambió de dónde salen los datos.
-
-### ¿Por qué no hizo falta iniciar sesión para leer el catálogo?
-
-Porque en el backend la ruta GET /clases es pública: cualquiera puede consultarla. Solo las rutas que crean, modifican o borran piden token.
+El error llega hasta el toSignal y el Observable se termina. El buscador deja de funcionar: aunque la API vuelva, las búsquedas nuevas ya no hacen nada hasta que se recarga la página. Con catchError, el error se convierte en un resultado normal con el mensaje y el flujo sigue vivo.
 
